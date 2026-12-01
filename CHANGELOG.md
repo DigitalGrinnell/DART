@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [7.3.1] - 2026-11-30
+
 ### Changed
 - Function 4 now warns about matching private filenames instead of blocking
   comparison and merge, and identifies matching rows for review.

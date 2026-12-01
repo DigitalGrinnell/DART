@@ -35,6 +35,33 @@ do not assume that the newest-looking copy contains all changes.
 Each collaborator must have access to the SharePoint folder and sync it to
 their own computer. Their local paths may differ.
 
+## Link a OneDrive CSV into a Collection
+
+When a collection site expects its CSV at
+`collections/tdps/_data/tdps.csv`, the file can remain in OneDrive and be
+exposed at that location with a symbolic link. First make sure OneDrive has
+downloaded and synced `tdps.csv` to this Mac. Use its local filesystem path,
+not a SharePoint URL.
+
+From the root of the collection site repository, create the link using the
+local absolute path to the OneDrive file:
+
+```bash
+ln -s "/absolute/path/to/OneDrive/tdps.csv" "collections/tdps/_data/tdps.csv"
+```
+
+If `collections/tdps/_data/tdps.csv` already exists, inspect it before taking
+any action; do not overwrite an existing file or link without confirming what
+it is. Check the created link with:
+
+```bash
+ls -l "collections/tdps/_data/tdps.csv"
+```
+
+The OneDrive path can differ on each collaborator’s Mac, so each person needs
+to create the link using their own local path. Do not commit a machine-specific
+link unless the collection repository intentionally expects that symlink.
+
 ## Confirm Edit Access
 
 Before relying on this location for shared DART outputs, confirm that you can
