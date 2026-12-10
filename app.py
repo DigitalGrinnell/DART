@@ -1710,6 +1710,15 @@ def normalize_image_for_web(
         return False, f"Error normalizing image for web: {str(e)}"
 
 
+PDF_WARNING_MARKER = "MuPDF warning: "
+
+
+def pdf_warning_text(message: str) -> str:
+    """Return the MuPDF warning text embedded in a derivative result message, if any."""
+    _, marker, warning = (message or "").partition(PDF_WARNING_MARKER)
+    return warning if marker else ""
+
+
 def generate_pdf_derivative(
     input_path: str,
     output_path: str,
@@ -1735,7 +1744,11 @@ def generate_pdf_derivative(
     """
     try:
         logger.info(f"Generating PDF derivative: {output_path} (max {max_width}x{max_height}, DPI {dpi})")
-        
+
+        # Collect MuPDF warnings per file instead of letting them print to the console.
+        fitz.TOOLS.mupdf_display_warnings(False)
+        fitz.TOOLS.mupdf_warnings(reset=True)
+
         # Open the PDF
         pdf_document = fitz.open(input_path)
         
@@ -1775,7 +1788,12 @@ def generate_pdf_derivative(
         img.save(output_path, 'JPEG', quality=quality, optimize=True)
         
         logger.info(f"Successfully created PDF derivative: {output_path} ({img.size[0]}x{img.size[1]})")
-        return True, f"✓ Created {os.path.basename(output_path)} ({img.size[0]}x{img.size[1]}) from PDF"
+        message = f"✓ Created {os.path.basename(output_path)} ({img.size[0]}x{img.size[1]}) from PDF"
+        warnings = " | ".join(line.strip() for line in fitz.TOOLS.mupdf_warnings(reset=True).splitlines() if line.strip())
+        if warnings:
+            logger.warning(f"MuPDF warning for {input_path}: {warnings}")
+            message += f"; {PDF_WARNING_MARKER}{warnings}"
+        return True, message
         
     except FileNotFoundError:
         logger.error(f"Input PDF file not found: {input_path}")
@@ -3808,6 +3826,7 @@ def main(page: ft.Page):
         small_fail = 0
         thumb_success = 0
         thumb_fail = 0
+        pdf_warning_count = 0
         
         # Create temp directory for derivatives
         temp_dir = get_dart_working_dir(working_dir) / "temp_derivatives"
@@ -4008,6 +4027,10 @@ def main(page: ft.Page):
                         row['image_small'] = url
                         small_success += 1
                         add_log_message(f"  ✓ Small: {small_filename}")
+                        pdf_warning = pdf_warning_text(msg_small)
+                        if pdf_warning:
+                            pdf_warning_count += 1
+                            add_log_message(f"  ⚠ {source_path.name}: {PDF_WARNING_MARKER}{pdf_warning} (derivative created; check its appearance)")
                     else:
                         small_fail += 1
                         add_log_message(f"  ✗ Small URL failed: {url_msg}")
@@ -4055,6 +4078,10 @@ def main(page: ft.Page):
                         row['image_thumb'] = url
                         thumb_success += 1
                         add_log_message(f"  ✓ Thumb: {thumb_filename}")
+                        pdf_warning = pdf_warning_text(msg_thumb)
+                        if pdf_warning and not pdf_warning_text(msg_small):
+                            pdf_warning_count += 1
+                            add_log_message(f"  ⚠ {source_path.name}: {PDF_WARNING_MARKER}{pdf_warning} (derivative created; check its appearance)")
                     else:
                         thumb_fail += 1
                         add_log_message(f"  ✗ Thumb URL failed: {url_msg}")
@@ -4187,6 +4214,7 @@ def main(page: ft.Page):
                 sized_text(f"Thumbnails (400x400):"),
                 sized_text(f"  • Success: {thumb_success}"),
                 sized_text(f"  • Failed: {thumb_fail}"),
+                *([sized_text(f"⚠ {pdf_warning_count} PDF(s) produced MuPDF warnings; derivatives were created. See log for details.")] if pdf_warning_count else []),
                 sized_text(""),
                 sized_text(f"Updated CSV: {output_csv.name}"),
                 sized_text(f"Location: {working_dir}"),

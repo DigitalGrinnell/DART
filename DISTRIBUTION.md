@@ -5,7 +5,7 @@ For recipient installation steps, see [INSTALLATION.md](INSTALLATION.md).
 
 ## Preparing a Release
 
-The current release is **DART 7.3.1**. Start from a fresh clone of the release
+The current release is **DART 7.4**. Start from a fresh clone of the release
 commit so local settings, logs, generated files, and collection-specific
 operations are not included. The package builders also bundle
 `common_dg_utilities` from the sibling `../common-DG-utilities/` checkout;
@@ -15,12 +15,12 @@ From the DART repository root, build both packages using the same explicit
 version:
 
 ```bash
-bash scripts/build_dmg.sh 7.3.1
-bash scripts/build_windows_zip.sh 7.3.1
+bash scripts/build_dmg.sh 7.4
+bash scripts/build_windows_zip.sh 7.4
 ```
 
 The scripts set `VERSION` to the supplied version and create
-`DART_v7.3.1.dmg` and `DART_v7.3.1_Windows.zip` in the repository root. Supplying
+`DART_v7.4.dmg` and `DART_v7.4_Windows.zip` in the repository root. Supplying
 the version explicitly avoids the scripts' automatic patch-version increment.
 The DMG must be built on macOS.
 
@@ -48,21 +48,21 @@ may still need:
 ```text
 OneDrive/
 └── DART-Releases/
-    └── 7.3.1/
-        ├── DART_v7.3.1.dmg
-        ├── DART_v7.3.1_Windows.zip
+    └── 7.4/
+        ├── DART_v7.4.dmg
+        ├── DART_v7.4_Windows.zip
         └── INSTALLATION.md
 ```
 
 In Finder, open the synced OneDrive for the mcfatem account and create
-`DART-Releases/7.3.1`. Copy—not move—the two built packages from the DART
+`DART-Releases/7.4`. Copy—not move—the two built packages from the DART
 repository root into that folder. Also copy the current
 [`INSTALLATION.md`](INSTALLATION.md) so colleagues can read setup instructions
 before downloading an installer. Do not share the full DART repository or a
 collection-specific working folder.
 
 Wait for OneDrive to finish syncing, then open OneDrive on the web and confirm
-that all three files appear in `DART-Releases/7.3.1`. From OneDrive, share the
+that all three files appear in `DART-Releases/7.4`. From OneDrive, share the
 version folder with the intended colleagues or an approved institutional
 group. Use **Can view** access with downloads allowed; avoid **Anyone** links
 unless institutional policy explicitly permits them.

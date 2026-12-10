@@ -20,7 +20,7 @@ should use the [DART Distribution Guide](DISTRIBUTION.md).
 
 ## macOS Installation (DMG)
 
-DART 7.3.1 for macOS is distributed as `DART_v7.3.1.dmg`. The installer puts the
+DART 7.4 for macOS is distributed as `DART_v7.4.dmg`. The installer puts the
 application in `~/DART/` and does not require administrator permissions.
 
 ### Prerequisites
@@ -34,7 +34,7 @@ application in `~/DART/` and does not require administrator permissions.
 ### Installation Steps
 
 1. **Download the DMG**
-   - Download `DART_v7.3.1.dmg` from the DART release location provided by your
+   - Download `DART_v7.4.dmg` from the DART release location provided by your
      administrator.
 
 2. **Open the DMG**
@@ -142,7 +142,7 @@ DART for Windows is distributed as a ZIP archive.
 ### Installation Steps
 
 1. **Download the ZIP**
-   - Download `DART_v7.3.1_Windows.zip` from the DART release location provided
+   - Download `DART_v7.4_Windows.zip` from the DART release location provided
      by your administrator.
 
 2. **Extract the Archive**
@@ -155,7 +155,7 @@ DART for Windows is distributed as a ZIP archive.
 
 ### First Launch
 
-1. Open the extracted `DART_v7.3.1` folder, then open its `scripts` folder.
+1. Open the extracted `DART_v7.4` folder, then open its `scripts` folder.
 2. Double-click `run.bat`.
 
 3. **Automatic Setup (first time only)**
@@ -551,5 +551,5 @@ DART stores sensitive settings (like Azure connection strings) using encrypted s
 
 *Last updated: November 30, 2026*
 
-*DART Version: 7.3.1*
+*DART Version: 7.4*
 *Documentation: [https://github.com/Digital-Grinnell/DART](https://github.com/Digital-Grinnell/DART)*

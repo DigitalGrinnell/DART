@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [7.4] - 2026-12-10
+
+### Changed
+- Function 3 now captures MuPDF warnings (for example, `No common ancestor in
+  structure tree` from tagged PDFs with damaged structure trees) per PDF instead
+  of printing them to the console. Each affected PDF is logged by filename with
+  the warning text, and the results dialog counts PDFs with warnings. The
+  derivative is still created; the warning is informational.
+
 ## [7.3.1] - 2026-11-30
 
 ### Changed

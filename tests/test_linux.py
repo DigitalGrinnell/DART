@@ -794,6 +794,28 @@ class ManagedTests(unittest.TestCase):
             self.assertFalse(input_row.disabled or files_row.disabled)
             self.assertEqual(str(self.source), field.value)
 
+    def test_pdf_derivative_reports_mupdf_warnings_per_file(self):
+        document = app.fitz.open()
+        document.new_page(width=200, height=200)
+        document.save(self.source / "tagged.pdf")
+        document.close()
+        output = self.source / "tagged_SMALL.jpg"
+
+        def warn_during_open(path):
+            app.fitz.mupdf.fz_warn("No common ancestor in structure tree")
+            return real_open(path)
+
+        real_open = app.fitz.open
+        with patch.object(app.fitz, "open", side_effect=warn_during_open):
+            ok, message = app.generate_pdf_derivative(str(self.source / "tagged.pdf"), str(output), 100, 100)
+        self.assertTrue(ok)
+        self.assertTrue(output.exists())
+        self.assertEqual("No common ancestor in structure tree", app.pdf_warning_text(message))
+
+        ok, message = app.generate_pdf_derivative(str(self.source / "tagged.pdf"), str(output), 100, 100)
+        self.assertTrue(ok)
+        self.assertEqual("", app.pdf_warning_text(message))
+
     def test_pdf_tiff_and_nonimage_derivative_paths(self):
         (self.source / "sample.jpg").unlink()
         Image.new("RGB", (1000, 500), "red").save(self.source / "scan.tiff")

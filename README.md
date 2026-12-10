@@ -181,7 +181,7 @@ DART provides a comprehensive platform for digital asset management workflows:
 
 DART for macOS features an **automated installer** that requires no admin permissions.
 
-**What you receive:** `DART_v7.3.1.dmg`
+**What you receive:** `DART_v7.4.dmg`
 
 **Installation steps:**
 
@@ -224,9 +224,9 @@ DART for macOS features an **automated installer** that requires no admin permis
 
 ### Installing from Windows ZIP
 
-1. Download `DART_v7.3.1_Windows.zip` from the DART release location provided by
+1. Download `DART_v7.4_Windows.zip` from the DART release location provided by
    your administrator.
-2. Extract the archive and open the `DART_v7.3.1` folder.
+2. Extract the archive and open the `DART_v7.4` folder.
 3. Open `scripts` and double-click `run.bat`.
 
 On first launch, the launcher creates a virtual environment and installs

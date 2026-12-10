@@ -187,6 +187,11 @@ Examples:
 - Converted to high-quality raster image
 - Then processed like any other image (resized, compressed)
 - PyMuPDF provides fast and accurate rendering
+- MuPDF may warn about a PDF it can still render, such as `No common ancestor
+  in structure tree` (a damaged accessibility tag tree, common in exported
+  magazines). DART logs `⚠ <filename>: MuPDF warning: ...` for that PDF and
+  shows a count in the results dialog instead of printing to the console. The
+  derivative is created; review its appearance if the warning concerns you.
 - No external dependencies required (pure Python)
 
 ### Compound Object Derivative Handling
