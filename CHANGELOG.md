@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [7.5.1] - 2026-12-14
+
+### Changed
+- Bumped the application version to 7.5.1 for the executable release. No
+  workflow behavior changed in this release.
+
 ## [7.4] - 2026-12-10
 
 ### Changed
