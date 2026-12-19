@@ -125,7 +125,8 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(0, self.run_batch(*entries))
         for record in self.summary()["collections"]:
             rows = read_csv(Path(record["result"]["package"]) / "export.csv")[1]
-            self.assertEqual(["compound", "child", "child"], [row["type"] for row in rows])
+            self.assertTrue(all(row["type"] == "" for row in rows))
+            self.assertTrue(rows[0]["original_file_name"].startswith("_"))
             self.assertEqual(f"{record['collection_id']} title", rows[0]["title"])
             self.assertTrue(all(row["objectid"].startswith(f"{record['collection_id']}_dg_") for row in rows))
             self.assertTrue(all(row["parentid"] == rows[0]["objectid"] for row in rows[1:]))

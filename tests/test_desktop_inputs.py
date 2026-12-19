@@ -104,8 +104,9 @@ class DesktopInputsTests(unittest.TestCase):
         self.assertEqual(1, len(exports))
         with exports[0].open(newline="") as stream:
             rows = list(csv.DictReader(stream))
-        parents = [row for row in rows if row["type"] == "compound"]
-        children = [row for row in rows if row["type"] == "child"]
+        parents = [row for row in rows if row["original_file_name"].startswith("_") and not row["parentid"]]
+        children = [row for row in rows if row["parentid"] and not row["original_file_name"].startswith("_")]
+        self.assertTrue(all(row["type"] == "" for row in rows))
         self.assertEqual(2, len(parents))
         self.assertEqual(2, len(children))
         self.assertEqual({row["objectid"] for row in parents}, {row["parentid"] for row in children})
@@ -216,7 +217,8 @@ class DesktopInputsTests(unittest.TestCase):
             public_rows = list(csv.DictReader(stream))
         self.assertTrue(all("PRIVATE-" not in str(row) and "RESTRICTED-" not in str(row)
                             for row in public_rows))
-        parent_ids = {row["objectid"] for row in public_rows if row["type"] == "compound"}
+        parent_ids = {row["objectid"] for row in public_rows
+                      if row["original_file_name"].startswith("_") and not row["parentid"]}
         self.assertEqual(2, len(parent_ids))
         private_form = next(row for row in private_rows if row["original_file_name"] == first.name)
         self.assertIn(private_form["parentid"], parent_ids)
@@ -258,7 +260,7 @@ class DesktopInputsTests(unittest.TestCase):
         export = next((self.root / ".DART-working-directory").glob("DART_export_*.csv"))
         with export.open(newline="") as stream:
             rows = list(csv.DictReader(stream))
-        multiple = next(row for row in rows if row["type"] == "multiple")
+        multiple = next(row for row in rows if row["original_file_name"].startswith("_") and row["parentid"])
         compound = next(row for row in rows if row["objectid"] == multiple["parentid"])
         self.assertEqual("_scan_002.jpg", compound["original_file_name"])
         self.assertEqual("_scan_002.jpg", multiple["original_file_name"])

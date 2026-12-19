@@ -357,7 +357,7 @@ class ManagedTests(unittest.TestCase):
         exported = self.export()
         derived = self.success("derivatives", csv_path=exported["result"]["csv"])
         _, rows = read_csv(Path(derived["result"]["csv"]))
-        parent = next(row for row in rows if row["type"] == "compound")
+        parent = next(row for row in rows if row["original_file_name"].startswith("_") and not row["parentid"])
         image = next(row for row in rows if row["original_file_name"] == "instrument-02.jpg")
         self.assertEqual("_instrument-01.mp3", parent["original_file_name"])
         for field in ("image_small", "image_thumb"):
@@ -443,10 +443,14 @@ class ManagedTests(unittest.TestCase):
         exported = self.export()
         _, nested = read_csv(Path(exported["result"]["csv"]))
         self.assertEqual(4, len(nested))
-        self.assertEqual(["compound", "multiple", "child", "child"], [row["type"] for row in nested])
+        self.assertTrue(all(row["type"] == "" for row in nested))
         self.assertEqual("_item_01.jpg", nested[0]["original_file_name"])
         self.assertEqual(nested[0]["objectid"], nested[1]["parentid"])
-        child_ids = {r["original_file_name"]: r["objectid"] for r in nested if r["type"] == "child"}
+        child_ids = {
+            row["original_file_name"]: row["objectid"]
+            for row in nested
+            if row["parentid"] and not row["original_file_name"].startswith("_")
+        }
         self.values["create_multiple_objects"] = False
         self.service.configure("operator", str(self.work), self.values)
         flat = read_csv(Path(self.export()["result"]["csv"]))[1]
@@ -1083,7 +1087,7 @@ class PureTests(unittest.TestCase):
         by_id = {row["objectid"]: row for row in rows}
         self.assertEqual("compound", by_id["sequence"]["parentid"])
         self.assertEqual("sequence", by_id["file-0"]["parentid"])
-        self.assertEqual("multiple", by_id["sequence"]["type"])
+        self.assertTrue(all(row["type"] == "" for row in rows))
         self.assertEqual("compound_object", by_id["sequence"]["display_template"])
 
         with patch("dart_processing.generate_unique_id") as generate_id:
@@ -1310,20 +1314,23 @@ class PureTests(unittest.TestCase):
 
     def test_shared_export_rows_preserve_legacy_and_ohm_shapes(self):
         columns, rows = dart_processing.build_export_rows(
-            ["objectid", "filename", "title", "parentid", "display_template", "format", "originating_system_id"],
+            ["objectid", "filename", "title", "parentid", "display_template", "format", "originating_system_id", "type"],
             [dict(objectid="dg_2", filename="sample_01.jpg", filepath="/approved/sample_01.jpg", parentid="dg_1", type="child")],
             [dict(objectid="dg_1", first_child_filename="sample_01.jpg", type="compound", display_text_base="Sample")])
         self.assertEqual(["objectid", "original_file_name", "filepath"], columns[:3])
         self.assertEqual("_sample_01.jpg", rows[0]["original_file_name"])
         self.assertEqual("", rows[0]["filepath"])
         self.assertEqual("compound_object", rows[0]["display_template"])
+        self.assertEqual("", rows[0]["type"])
+        self.assertEqual("", rows[1]["type"])
         self.assertEqual("image/jpeg", rows[1]["format"])
         columns, rows = dart_processing.build_export_rows(
-            ["objectid", "original_file_name", "transcript"], [
+            ["objectid", "original_file_name", "transcript", "type"], [
                 dict(objectid="test_dg_3", filename="dg_3.mp3", object_transcript="test_dg_3.csv",
                      type="transcript", title="Interview", interviewee="Person")], [], True)
         self.assertIn("object_transcript", columns)
         self.assertEqual("test_dg_3.csv", rows[0]["transcript"])
+        self.assertEqual("transcript", rows[0]["type"])
         self.assertEqual("Interview", rows[0]["title"])
 
     def test_azure_derivative_paths_preserve_existing_desktop_semantics(self):

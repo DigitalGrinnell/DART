@@ -95,6 +95,7 @@ The function automatically populates these CollectionBuilder fields from your as
   - Blank for standalone objects and top-level compound parents
   - Set to the compound's objectid for direct file children and nested `multiple` parents
   - Set to the `multiple` object's objectid for its numbered image children; numbered non-image files point directly to the compound
+- **type**: Descriptive metadata only, such as a GEMS type or OHM `transcript`. DART does not write structural labels (`child`, `compound`, `single`, or `multiple`) into this column. Parent and child relationships stay in `parentid`, `display_template`, and the underscore-prefixed parent `original_file_name`. An empty `type` remains available for later metadata backfill.
 - **display_template**: CollectionBuilder layout type (if column exists in template)
   - `image` for .jpg, .jpeg, .png, .gif, .tif, .tiff, .bmp, .webp
   - `video` for .mp4, .mov, .avi, .mkv, .wmv, .flv, .webm

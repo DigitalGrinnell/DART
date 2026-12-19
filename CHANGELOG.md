@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [7.6] - 2026-12-19
+
+### Fixed
+- Function 2 no longer writes structural labels (`child`, `compound`, `single`,
+  or `multiple`) into the metadata `type` column. Relationships stay in
+  `parentid` and `display_template`, and a descriptive value such as OHM
+  `transcript` is still exported.
+
+### Changed
+- GEMS backfill can fill an empty `subject` from `keywords` when the export has
+  no separate `keywords` column; existing subjects and matching GEMS `subject`
+  values take precedence.
+
 ## [7.5.1] - 2026-12-14
 
 ### Changed

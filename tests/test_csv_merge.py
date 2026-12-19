@@ -15,6 +15,41 @@ from dart_processing import (
 )
 
 
+class GEMSSubjectBackfillTests(unittest.TestCase):
+    def test_keywords_fill_empty_subject_when_destination_has_no_keywords(self):
+        fields = ["objectid", "original_file_name", "subject"]
+        rows = [
+            {"objectid": "one", "original_file_name": "one.pdf", "subject": ""},
+            {"objectid": "two", "original_file_name": "two.pdf", "subject": "Existing"},
+            {"objectid": "three", "original_file_name": "three.pdf", "subject": ""},
+            {"objectid": "missing", "original_file_name": "missing.pdf", "subject": ""},
+        ]
+        gems = [
+            {"original_file_name": "one.pdf", "subject": "", "keywords": "Correspondence"},
+            {"original_file_name": "two.pdf", "subject": "", "keywords": "Ignored"},
+            {"original_file_name": "three.pdf", "subject": "Controlled", "keywords": "Keyword"},
+        ]
+        result, stats = app.backfill_dart_export_from_gems(
+            fields, rows, ["original_file_name", "subject", "keywords"], gems
+        )
+        self.assertEqual(["Correspondence", "Existing", "Controlled", ""],
+                         [row["subject"] for row in result])
+        self.assertEqual({"subject": 2}, stats["filled_by_column"])
+        self.assertNotIn("keywords", stats["ignored_gems_columns"])
+        self.assertEqual(["missing.pdf"], stats["unmatched_dart_rows"])
+
+    def test_destination_with_keywords_keeps_fields_separate(self):
+        row = {"objectid": "one", "original_file_name": "one.pdf",
+               "subject": "", "keywords": ""}
+        gems = {"original_file_name": "one.pdf", "keywords": "Correspondence"}
+        result, stats = app.backfill_dart_export_from_gems(
+            list(row), [row], list(gems), [gems]
+        )
+        self.assertEqual("", result[0]["subject"])
+        self.assertEqual("Correspondence", result[0]["keywords"])
+        self.assertEqual({"keywords": 1}, stats["filled_by_column"])
+
+
 class CSVComparisonTests(unittest.TestCase):
     def test_shared_columns_only_with_full_additions_and_removals(self):
         old = [

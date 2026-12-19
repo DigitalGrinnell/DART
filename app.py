@@ -984,7 +984,14 @@ def backfill_dart_export_from_gems(
         col for col in dart_fieldnames
         if col in gems_fieldnames and col not in GEMS_BACKFILL_PROTECTED_COLUMNS
     ]
-    ignored_gems_columns = [col for col in gems_fieldnames if col not in dart_fieldnames]
+    keywords_to_subject = (
+        "subject" in dart_fieldnames and "keywords" not in dart_fieldnames
+        and "keywords" in gems_fieldnames
+    )
+    ignored_gems_columns = [
+        col for col in gems_fieldnames
+        if col not in dart_fieldnames and not (col == "keywords" and keywords_to_subject)
+    ]
 
     output_rows = []
     fields_filled = 0
@@ -996,8 +1003,10 @@ def backfill_dart_export_from_gems(
         if gems_index is not None:
             gems_row = gems_rows[gems_index]
             row_changed = False
-            for col in fill_columns:
+            for col in fill_columns + (["subject"] if keywords_to_subject and "subject" not in fill_columns else []):
                 gems_value = gems_row.get(col, "")
+                if col == "subject" and keywords_to_subject and not clean(gems_value):
+                    gems_value = gems_row.get("keywords", "")
                 if not clean(new_row.get(col)) and clean(gems_value):
                     new_row[col] = gems_value
                     fields_filled += 1

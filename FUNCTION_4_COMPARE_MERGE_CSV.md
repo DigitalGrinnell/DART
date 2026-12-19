@@ -228,9 +228,13 @@ GEMS gathers the descriptive metadata (title, date, description, subjects, right
 **What the backfill does** before csvdiff runs:
 1. Matches each export row to a GEMS row on exact `original_file_name`
 2. **Compound parents**: DART names a parent `_<first child filename>`. If GEMS listed an extra child that DART didn't see, its parent name differs. When a parent's name isn't in GEMS, it's matched through its children's GEMS `parentid`.
-3. Fills only **empty** export cells from non-empty GEMS values, so **non-empty DART values always win** (for example, DART's `type` of `child`/`compound`, or `originating_system_id`)
+3. Fills only **empty** export cells from non-empty GEMS values, so **non-empty DART values always win** (for example, a DART-populated `originating_system_id`). DART does not put structural labels in `type`, so a blank `type` can be filled from GEMS.
 4. **Never fills** `objectid`, `parentid`, `original_file_name`, `filepath`, `display_template`, `object_location`, `image_small`, `image_thumb`. DART owns identifiers, structure, and Azure locations.
-5. Ignores GEMS columns that aren't in the export (for example, `key`)
+5. If the export has `subject` but no `keywords` column, fills a blank `subject`
+   from GEMS `keywords` when GEMS `subject` is also blank. If the export has
+   both columns, they remain separate. GEMS keywords originate from unqualified
+   `dc:subject` and can include legacy alternate titles; review them before
+   publication. Other GEMS columns absent from the export are ignored.
 6. Reorders rows into GEMS (manifest) order, so the records added to the core follow the GEMS sequence. Rows with no GEMS match stay with their compound family, or go last.
 7. Writes `DART_export_with_gems_<timestamp>.csv` to `.DART-working-directory` for audit, and compares that file against the core
 

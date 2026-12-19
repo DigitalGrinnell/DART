@@ -687,6 +687,15 @@ def get_display_template(file_extension):
         return ''
 
 
+STRUCTURAL_TYPES = frozenset({"child", "compound", "single", "multiple"})
+
+
+def descriptive_type(value) -> str:
+    """Keep a descriptive metadata type; never export a structural label."""
+    text = str(value or "").strip()
+    return "" if text.lower() in STRUCTURAL_TYPES else text
+
+
 def build_export_rows(template_columns, objects, compound_objects, process_ohm_data=False):
     """Build the existing Function 2 CSV shape without UI or file writes."""
     # Normalize to canonical filename column and ensure filepath is present.
@@ -759,7 +768,9 @@ def build_export_rows(template_columns, objects, compound_objects, process_ohm_d
                     # Set compound_object layout for parent
                     row[col] = 'compound_object'
                 elif col == 'type':
-                    row[col] = compound.get('type', 'compound')
+                    # Structural labels stay in parentid and display_template so
+                    # an empty type can be filled by descriptive metadata.
+                    row[col] = descriptive_type(compound.get('type', ''))
                 elif col == 'image_small':
                     row[col] = compound.get('image_small', '')
                 elif col == 'image_thumb':
@@ -804,7 +815,7 @@ def build_export_rows(template_columns, objects, compound_objects, process_ohm_d
             elif col == 'file_UUID':
                 row[col] = obj.get('file_UUID', '')
             elif col == 'type':
-                row[col] = obj.get('type', '')
+                row[col] = descriptive_type(obj.get('type', ''))
             elif col == 'object_transcript':
                 row[col] = obj.get('object_transcript', '')
             elif col == 'transcript':
